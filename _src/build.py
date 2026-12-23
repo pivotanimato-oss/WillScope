@@ -82,18 +82,23 @@ def pagina(l, caminho, p, titulo, desc, corpo, classe="", img="hero", extra=""):
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(html, encoding="utf-8", newline="\n")
 
+def logo(f, p):
+    if not f.get("logo"): return ""
+    m, larg, y = f["logo"]
+    return f'<span class="logo" style="--l:{larg}%;--y:{y}%"><img src="{p}assets/brands/{m}.png" alt="" loading="lazy" decoding="async"></span>'
+
 def cartao(f, l, p):
     i = 0 if l == "pt" else 1; w, h = dims(f); r = rac(f)
     return f'''<a class="filme{' alto' if r<1 else ''}" style="--r:{r}" href="projetos/{f['id']}.html">
-  <span class="quadro" data-loop="{p}assets/video/{f['id']}-loop.mp4"><img src="{p}assets/posters/{f['id']}.webp" width="{w}" height="{h}" alt="" loading="lazy" decoding="async"></span>
+  <span class="quadro" data-loop="{p}assets/video/{f['id']}-loop.mp4"><img src="{p}assets/posters/{f['id']}.webp?v=2" width="{w}" height="{h}" alt="" loading="lazy" decoding="async">{logo(f, p)}</span>
   <span class="leg"><b>{f['nome']}</b><span class="t">{f['dur']}</span><span>{f['facto'][i]}</span></span>
 </a>'''
 
-def player(pid, r, p, u, nome, eager=False):
+def player(pid, r, p, u, nome, eager=False, marca=""):
     v = f"{p}assets/video/{pid}"
     return f'''<div class="player" style="--r:{r}" data-hd="{v}-1080.mp4" data-sd="{v}-720.mp4">
   <video playsinline preload="none"></video>
-  <img src="{p}assets/posters/{pid}.webp" alt="" {'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'}>
+  <img src="{p}assets/posters/{pid}.webp?v=2" alt="" {'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'}>{marca}
   <button class="tocar" type="button" aria-label="{u['play']}: {e(nome)}"><span>{PLAY}{u['play']}</span></button>
 </div>'''
 
@@ -138,7 +143,7 @@ def filme(l, k):
     dl = "<dl>" + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in zip(u["dl"], vals)) + "</dl>"
     nota = f'<p class="nota">{f["nota"][i]}</p>' if f.get("nota") else ""
     txt = f'<div class="texto"><div><h2>{u["sobre"]}</h2>{"".join(f"<p>{x}</p>" for x in f["sobre"][i])}<h2>{u["processo"]}</h2><p>{f["proc"][i]}</p>{nota}</div>{dl}</div>'
-    palco = f'<div class="palco" style="--r:{r}">{player(f["id"], r, p, u, f["nome"], True)}</div>'
+    palco = f'<div class="palco" style="--r:{r}">{player(f["id"], r, p, u, f["nome"], True, logo(f, p))}</div>'
     meio = f'<div class="em-pe" style="--r:{r}">{palco}{txt}</div>' if r < 1 else palco + txt
     mais = ""
     if f.get("mais"):
@@ -147,7 +152,7 @@ def filme(l, k):
     corpo = f'''<article><div class="ficha w"><a class="volta" href="../index.html#portfolio">{u['voltar']}</a><h1>{f['nome']}</h1><p class="facto">{f['facto'][i]}</p>
 {meio}</div>{mais}</article>
 <div class="fecho w"><h2>{u['cta2']}</h2><a class="bt" href="../index.html#formulario">{u['cta']}</a></div>
-<a class="prox" href="{nx['id']}.html"><img src="{p}assets/posters/{nx['id']}.webp" alt="" loading="lazy" decoding="async"><div class="w"><p>{u['prox']}</p><b>{nx['nome']}</b></div></a>'''
+<a class="prox" href="{nx['id']}.html"><img src="{p}assets/posters/{nx['id']}.webp?v=2" alt="" loading="lazy" decoding="async"><div class="w"><p>{u['prox']}</p><b>{nx['nome']}</b></div></a>'''
     pagina(l, f"projetos/{f['id']}.html", p, f"{f['nome']} | WillScope", f"{f['facto'][i]}. {f['sobre'][i][0]}"[:155].rsplit(" ",1)[0], corpo, "sala")
 
 for l in UI:
