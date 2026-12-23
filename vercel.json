@@ -1,5 +1,30 @@
 {
   "buildCommand": "",
   "outputDirectory": ".",
-  "framework": null
+  "framework": null,
+  "redirects": [
+    {
+      "source": "/",
+      "missing": [
+        { "type": "cookie", "key": "lang" },
+        { "type": "header", "key": "x-vercel-ip-country", "value": "(PT|BR)" },
+        { "type": "header", "key": "user-agent", "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|facebookexternalhit|WhatsApp).*" }
+      ],
+      "destination": "/en/",
+      "permanent": false
+    },
+    {
+      "source": "/projetos/:pagina(wise.html|puma.html|ergomotion.html|multiplo.html|dove.html|mimosa-01.html|mimosa-02.html)",
+      "missing": [
+        { "type": "cookie", "key": "lang" },
+        { "type": "header", "key": "x-vercel-ip-country", "value": "(PT|BR)" },
+        { "type": "header", "key": "user-agent", "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|facebookexternalhit|WhatsApp).*" }
+      ],
+      "destination": "/en/projetos/:pagina",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    { "source": "/assets/(video|posters|fonts)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ]
 }
